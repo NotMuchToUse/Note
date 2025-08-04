@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Zenith Notes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <form id="login-form" novalidate>
+            <h2>Log In</h2>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="button">Log In</button>
+            <p id="message"></p>
+            <p class="switch-link">Don't have an account? <a href="signup.html">Sign Up</a></p>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('login-form');
+        const messageEl = document.getElementById('message');
+        const API_BASE_URL = 'http://localhost:3001/api/auth';
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            messageEl.textContent = '';
+            messageEl.className = '';
+
+            const username = form.username.value;
+            const password = form.password.value;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.message || 'Login failed');
+                }
+
+                messageEl.textContent = 'Login successful!';
+                messageEl.classList.add('success');
+                // In a real application, you would store the token and redirect:
+                // localStorage.setItem('zenith_token', data.token);
+                // window.location.href = '/app.html'; // Or some other protected page
+                
+            } catch (error) {
+                messageEl.textContent = error.message;
+                messageEl.classList.add('error');
+            }
+        });
+    </script>
+</body>
+</html>
